@@ -1,10 +1,35 @@
 # FunPay Commerce OS
 
-Совместный проект двух владельцев.
+�������� �஥�� ���� �������楢 ��� ���ਭ� ��஢�� ⮢�஢ � ��⮬�⨧�樨 �뤠�.
 
-Код, задачи и история хранятся в этом GitHub-репозитории. Правила совместной работы описаны в `docs/COLLABORATION.md`, а координация агентов — в `docs/AGENT_COORDINATION.md`.
+���, ����� � ����� �࠭���� � �⮬ GitHub-९����ਨ. �ࠢ��� ᮢ���⭮� ࠡ��� ���ᠭ� � `docs/COLLABORATION.md`, � ���न���� ����⮢ - � `docs/AGENT_COORDINATION.md`.
 
-Проект находится на этапе bootstrap. Начните с `docs/PROJECT_CONTEXT.md` и `docs/DEVELOPMENT_ROADMAP.md`.
-## FunPay Cardinal
+## �� 㦥 ࠡ�⠥�
 
-Интеграция Cardinal и плагин контроля штатной автовыдачи находятся в `funpay-cardinal/`. Инструкция по установке описана в `funpay-cardinal/INTEGRATION.md`.
+- ����⨢��� ���ਭ� � demo-������ ������� � `index.html`, `styles.css` � `app.js`;
+- Telegram/FunPay-�ࢨ� � `app/`;
+- �����쭮� �࠭���� ⮢�஢ � `data/inventory.json`;
+- �������� ���� � ����������� `100-999`, `1 000-4 999`, `5 000-9 999`, `10 000-29 999`, `30 000-49 999` � `50 000+`;
+- ��筮� � ����� ०�� ����, �������� � ����� ���४�஢�� ?5 RUB;
+- ��⮬���᪨� Python-���� � CI.
+
+## ������� Telegram
+
+- `/calc <�㬬�> [����]` - ������� �����;
+- `/rates` - �������� ��⨢�� ��������� � ����ன��;
+- `/setmode formula|manual` - ����� ०��, ⮫쪮 ��� �����������;
+- `/setcoefficient <����> <���祭��>` - �������� �����樥��;
+- `/setcourse <����> <���祭��>` - ������ ��筮� ����;
+- `/setmarkup <����> <���祭��>` - ������ ��������.
+
+���� ���������� ����᫥�� �������� `/rates`. ����ன�� ��࠭����� � `data/rates.json`.
+
+## �����
+
+1. �������� `.env.example` � `.env`.
+2. �������� `TELEGRAM_BOT_TOKEN`, `FUNPAY_GOLDEN_KEY` � `TELEGRAM_ADMIN_IDS`.
+3. ��⠭���� ����ᨬ��� �� `requirements.txt`.
+4. ������� `python -m app`.
+
+��⥣��� Cardinal � ������ ����஫� ��⭮� ��⮢뤠� ��室���� � `funpay-cardinal/`. �������� �� ��⠭���� ���ᠭ� � `funpay-cardinal/INTEGRATION.md`.
+
