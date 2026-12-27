@@ -115,9 +115,10 @@ function renderCatalog() {
     buy.className = 'buy';
     buy.type = 'button';
     buy.disabled = true;
-    buy.title = 'Оформление отключено: подключение оплаты ещё не настроено';
+    buy.title = 'Оплата и заказ проходят через FunPay; выдача выполняется Telegram-ботом после подтверждения.';
     buy.setAttribute('aria-disabled', 'true');
-    buy.textContent = 'Оформление отключено';
+    buy.setAttribute('aria-label', 'Заказ через FunPay, в браузере недоступен');
+    buy.textContent = 'Заказ через FunPay';
     footer.append(price, buy);
     article.append(art, title, description, footer);
     article.setAttribute('role', 'listitem');
