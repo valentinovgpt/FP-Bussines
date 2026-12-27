@@ -2,20 +2,20 @@
 
 ## Phase 0 — Audit and bootstrap
 
-Проверить репозиторий и создать базовую документацию.
+Выполнено: аудит репозитория и единая документация.
 
-## Phase 1 — Governance
+## Phase 1 — Storefront MVP
 
-Согласовать владельцев, Issue-процесс, labels, PR-шаблон и правила review.
+Выполнено: адаптивный каталог, фильтры, заказ, операционная панель и demo automation.
 
-## Phase 2 — CI and security
+## Phase 2 — Backend foundation
 
-После выбора стека добавить Actions, проверки, secret scanning и branch protection.
+Выбрать backend-стек, добавить API, persistent database, authentication и migrations.
 
-## Phase 3 — Product modules
+## Phase 3 — FunPay automation
 
-Разрабатывать модули по Issues и отдельным веткам.
+Добавить безопасные интеграции, обработку событий, выдачу товаров, retry policy и audit log.
 
-## Phase 4 — Release and operations
+## Phase 4 — CI and operations
 
-Определить релизный процесс, мониторинг и уведомления.
+Добавить lint, tests, build, deployment, monitoring, branch protection и release process.
