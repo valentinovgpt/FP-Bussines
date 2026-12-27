@@ -18,6 +18,8 @@ def test_storefront_points_to_funpay_and_telegram_flow() -> None:
     assert "Telegram-бот" in INDEX
     assert "не принимает оплату" in INDEX
     assert "Заказ через FunPay" in APP
+    assert "Статусы заказов доступны через защищённый API владельца." in APP
+    assert "после входа" not in APP
 
 
 def test_storefront_has_accessible_catalog_controls() -> None:
