@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import threading
 from collections.abc import Callable
@@ -51,7 +52,12 @@ def load_catalog_from_environment() -> list[dict[str, Any]]:
         price = item.get("price")
         if product_id is None or not str(product_id).strip() or not str(name or "").strip():
             raise CatalogError(f"Товар под индексом {index} должен иметь id и name")
-        if isinstance(price, bool) or not isinstance(price, (int, float)) or price < 0:
+        if (
+            isinstance(price, bool)
+            or not isinstance(price, (int, float))
+            or not math.isfinite(float(price))
+            or price < 0
+        ):
             raise CatalogError(f"Товар под индексом {index} имеет неверную цену")
         # Return only storefront fields. Internal credentials or arbitrary
         # metadata in the environment must never be exposed to the browser.

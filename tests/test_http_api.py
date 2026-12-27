@@ -3,7 +3,7 @@ import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from app.http_api import CommerceAPI, CatalogError
+from app.http_api import CommerceAPI, CatalogError, load_catalog_from_environment
 
 
 class HTTPAPITests(unittest.TestCase):
@@ -72,6 +72,21 @@ class HTTPAPITests(unittest.TestCase):
             with self.assertRaises(HTTPError) as context:
                 urlopen(self.base_url + path)
             self.assertEqual(context.exception.code, 404)
+
+
+    def test_catalog_rejects_non_finite_prices(self) -> None:
+        import os
+
+        previous = os.environ.get("PRODUCT_CATALOG_JSON")
+        try:
+            os.environ["PRODUCT_CATALOG_JSON"] = '[{"id":"coins","name":"Coins","price":NaN}]'
+            with self.assertRaises(CatalogError):
+                load_catalog_from_environment()
+        finally:
+            if previous is None:
+                os.environ.pop("PRODUCT_CATALOG_JSON", None)
+            else:
+                os.environ["PRODUCT_CATALOG_JSON"] = previous
 
 
 if __name__ == "__main__":
