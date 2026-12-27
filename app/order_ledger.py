@@ -48,12 +48,20 @@ class OrderLedger:
             existing = data.get(key)
             if existing:
                 status = existing.get("status")
-                updated_at = float(existing.get("updated_at", 0))
+                try:
+                    updated_at = float(existing.get("updated_at", 0))
+                except (TypeError, ValueError):
+                    # A partially written/old record is stale and may be
+                    # reclaimed after restart instead of crashing the worker.
+                    updated_at = 0
                 if status == "delivered":
                     return False, existing
                 if status == "processing" and now - updated_at < self.processing_lease_seconds:
                     return False, existing
-                attempts = int(existing.get("attempts", 0)) + 1
+                try:
+                    attempts = int(existing.get("attempts", 0)) + 1
+                except (TypeError, ValueError):
+                    attempts = 1
             else:
                 attempts = 1
             record = {

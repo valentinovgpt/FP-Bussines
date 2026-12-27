@@ -57,5 +57,19 @@ class OrderLedgerTests(unittest.TestCase):
             self.assertEqual(data["order-1"]["error"], "network")
 
 
+    def test_malformed_processing_record_is_reclaimed_after_restart(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "orders.json"
+            path.write_text(
+                '{"order-1":{"status":"processing","updated_at":"not-a-time","attempts":"old"}}',
+                encoding="utf-8",
+            )
+            ledger = OrderLedger(path)
+            claimed, record = ledger.begin("order-1")
+            self.assertTrue(claimed)
+            self.assertEqual(record["status"], "processing")
+            self.assertEqual(record["attempts"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
