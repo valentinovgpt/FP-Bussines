@@ -1,16 +1,16 @@
 import logging
 
-from aiogram import Bot, Dispatcher, Router
-from aiogram.filters import Command
-from aiogram.types import Message
-
 from .inventory import Inventory
 
 
 logger = logging.getLogger(__name__)
 
 
-def build_dispatcher(inventory: Inventory, admin_ids: frozenset[int]) -> Dispatcher:
+def build_dispatcher(inventory: Inventory, admin_ids: frozenset[int]):
+    from aiogram import Dispatcher, Router
+    from aiogram.filters import Command
+    from aiogram.types import Message
+
     router = Router()
 
     def is_admin(message: Message) -> bool:
@@ -47,7 +47,7 @@ def build_dispatcher(inventory: Inventory, admin_ids: frozenset[int]) -> Dispatc
     return dispatcher
 
 
-async def run_bot(bot: Bot, dispatcher: Dispatcher) -> None:
+async def run_bot(bot, dispatcher) -> None:
     try:
         await dispatcher.start_polling(bot)
     finally:
