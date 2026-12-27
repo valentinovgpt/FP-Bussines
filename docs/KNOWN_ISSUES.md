@@ -1,6 +1,8 @@
 # Known Issues
 
-- Репозиторий начал работу пустым.
-- Технологический стек не определён.
-- CI и branch protection не настроены.
-- GitHub Projects и уведомления не настроены.
+- Branch protection ��� `main` ��� �� ����஥��.
+- Backend API, ஫� �������楢, ���� ������ � migrations ��� �� ॠ��������.
+- CI �஢���� ��������� � ����, �� lint � deployment ���� �� ���������.
+- GitHub Projects � 㢥�������� �� ����஥��.
+- ��� production �㦭� �⤥�쭮 �஢���� FunPay retry policy � ������⥭⭮��� ������� ᮡ�⨩.
+
