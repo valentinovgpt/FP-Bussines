@@ -19,6 +19,8 @@ test('storefront exposes an API-backed checkout dialog', () => {
 test('storefront never claims a click is paid', () => {
   assert.match(js, /fetch\(config\.orderEndpoint/);
   assert.match(js, /config\.demoOrders/);
+  assert.match(js, /state\.catalogSource = ['"]empty['"]/);
+  assert.match(js, /Настройте PRODUCT_CATALOG_JSON/);
   assert.match(js, /Тестовый заказ/);
   assert.doesNotMatch(js, /status:\s*['"]Оплачен['"]/);
   assert.match(js, /textContent/);
