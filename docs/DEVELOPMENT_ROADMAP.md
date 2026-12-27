@@ -1,21 +1,22 @@
 # Development Roadmap
 
-## Phase 0 — Audit and bootstrap
+## Phase 0 - Audit and bootstrap
 
-Выполнено: аудит репозитория и единая документация.
+�믮�����: �㤨� ९������ � ������ ���㬥����.
 
-## Phase 1 — Storefront MVP
+## Phase 1 - Storefront MVP
 
-Выполнено: адаптивный каталог, фильтры, заказ, операционная панель и demo automation.
+�믮�����: ����⨢�� ��⠫��, 䨫����, �����, ����樮���� ������ � demo automation.
 
-## Phase 2 — Backend foundation
+## Phase 2 - Backend foundation
 
-Выбрать backend-стек, добавить API, persistent database, authentication и migrations.
+� ࠡ��: ��࠭ Python-�⥪, �������� Telegram/FunPay-�ࢨ�, persistent inventory � �᭮�� �������� ����. ������騩 蠣 - API, persistent database, authentication � migrations.
 
-## Phase 3 — FunPay automation
+## Phase 3 - FunPay automation
 
-Добавить безопасные интеграции, обработку событий, выдачу товаров, retry policy и audit log.
+�������� �������� ��⥣�樨, ��ࠡ��� ᮡ�⨩, �뤠�� ⮢�஢, retry policy � audit log.
 
-## Phase 4 — CI and operations
+## Phase 4 - CI and operations
 
-Добавить lint, tests, build, deployment, monitoring, branch protection и release process.
+CI �������� ��� �������樨 � ��⮢. ��⠫��� ����ந�� lint, deployment, monitoring, branch protection � release process.
+
