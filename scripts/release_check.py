@@ -33,7 +33,7 @@ TOKEN_PATTERNS = (
     re.compile(r"(?i)\bgh[pousr]_[A-Za-z0-9_]{20,}\b"),
 )
 KNOWN_SECRET_ASSIGNMENT = re.compile(
-    r"""(?im)^[ \t]*(?:TELEGRAM_BOT_TOKEN|FUNPAY_GOLDEN_KEY)[ \t]*[:=][ \t]*(?:"([^"]+)"|'([^']+)'|([^\s#]+))"""
+    r"""(?im)^[ \t]*(?:TELEGRAM_BOT_TOKEN|FUNPAY_GOLDEN_KEY)[ \t]*=[ \t]*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([A-Za-z0-9][A-Za-z0-9._~+/=:-]{11,}))[ \t]*$"""
 )
 PLACEHOLDER_VALUES = {
     "ci-placeholder",
