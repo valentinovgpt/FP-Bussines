@@ -6,6 +6,7 @@ from aiogram import Bot
 from .config import Settings
 from .funpay_service import FunPayService
 from .inventory import Inventory
+from .rates import RateBook
 from .telegram_bot import build_dispatcher, run_bot
 
 
@@ -23,21 +24,21 @@ async def process_order(
     if reserved is None:
         funpay.send_to_buyer(
             buyer,
-            "Заказ получен, но подходящий товар временно закончился. "
-            "Продавец уже получил уведомление.",
+            "����� ����祭, �� ���室�騩 ⮢�� �६���� �����稫��. "
+            "�த���� 㦥 ����稫 㢥��������.",
         )
         for admin_id in admin_ids:
             await bot.send_message(
                 chat_id=admin_id,
-                text=f"Нет товара для заказа {order_id}. Лот: {description}",
+                text=f"��� ⮢�� ��� ������ {order_id}. ���: {description}",
             )
         return
     lot_key, gift = reserved
-    funpay.send_to_buyer(buyer, f"Спасибо за заказ!\n\nТвой товар:\n{gift}")
-    for admin_id in bot._admin_ids:
+    funpay.send_to_buyer(buyer, f"���ᨡ� �� �����!\n\n���� ⮢��:\n{gift}")
+    for admin_id in admin_ids:
         await bot.send_message(
             chat_id=admin_id,
-            text=f"Заказ {order_id} выдан покупателю {buyer}. Лот: {lot_key}",
+            text=f"����� {order_id} �뤠� ���㯠⥫� {buyer}. ���: {lot_key}",
         )
 
 
@@ -48,13 +49,14 @@ async def main() -> None:
     logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(message)s")
 
     inventory = Inventory(settings.data_dir / "inventory.json")
+    rates = RateBook(settings.data_dir / "rates.json")
     funpay = FunPayService(
         settings.funpay_golden_key,
         settings.funpay_user_agent,
         settings.funpay_poll_seconds,
     )
     bot = Bot(settings.telegram_bot_token)
-    dispatcher = build_dispatcher(inventory, settings.telegram_admin_ids)
+    dispatcher = build_dispatcher(inventory, settings.telegram_admin_ids, rates)
 
     async def handle_order(order) -> None:
         await process_order(order, funpay, inventory, bot, settings.telegram_admin_ids)
