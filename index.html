@@ -1,16 +1,88 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FunPay Commerce OS</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Автономный каталог цифровых товаров FunPay Commerce OS">
+  <title>FunPay Commerce OS</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-<header class="topbar"><div class="brand"><span class="brand-mark">F</span><div><strong>FunPay Commerce OS</strong><small>автоматизированный магазин</small></div></div><div class="top-actions"><span class="status-dot"></span><span>Система онлайн</span><button id="openOrders">Заказы <b id="orderCount">0</b></button></div></header>
-<main class="layout">
-<section class="content"><div class="hero"><div><p class="eyebrow">COMMERCE CONTROL CENTER</p><h1>Продавайте цифровые товары<br><em>быстрее и спокойнее</em></h1><p class="hero-copy">Единый центр каталога, заказов и автоматических действий для магазина FunPay.</p><button class="primary" id="scrollCatalog">Открыть каталог <span>→</span></button></div><div class="hero-card"><span>Автоматизация</span><strong>87%</strong><small>заказов обрабатываются без ручных действий</small><div class="progress"><i></i></div></div></div>
-<div class="section-head"><div><p class="eyebrow">CATALOG</p><h2>Популярные товары</h2></div><div class="filters"><button class="filter active" data-filter="all">Все</button><button class="filter" data-filter="currency">Валюта</button><button class="filter" data-filter="items">Предметы</button><button class="filter" data-filter="accounts">Аккаунты</button></div></div>
-<div id="catalog" class="products"></div></section>
-<aside class="sidebar"><div class="side-head"><div><p class="eyebrow">LIVE OPERATIONS</p><h2>Центр управления</h2></div><span class="live">LIVE</span></div><div class="metric-grid"><div class="metric"><small>Сегодня</small><strong id="todayRevenue">0 ₽</strong><span>выручка</span></div><div class="metric"><small>Заказы</small><strong id="todayOrders">0</strong><span>в работе</span></div></div><div class="automation"><div class="side-title"><h3>Автоматические действия</h3><span>⋯</span></div><div class="automation-item"><span class="icon green">✓</span><div><strong>Выдача товара</strong><small>Готово к запуску</small></div><span class="toggle on"></span></div><div class="automation-item"><span class="icon blue">↗</span><div><strong>Уведомление клиента</strong><small>После оплаты</small></div><span class="toggle on"></span></div><div class="automation-item"><span class="icon amber">↻</span><div><strong>Повторная проверка</strong><small>Через 15 минут</small></div><span class="toggle"></span></div></div><div class="orders"><div class="side-title"><h3>Последние заказы</h3><button id="clearOrders">Очистить</button></div><div id="orderList" class="order-list"><p class="empty">Заказы появятся после оформления.</p></div></div></aside>
-</main><div id="toast" class="toast"></div><script src="app.js"></script>
-</body></html>
+<body data-catalog-endpoint="/api/products" data-order-endpoint="/api/orders">
+  <header class="topbar">
+    <a class="brand" href="#catalog" aria-label="FunPay Commerce OS, каталог">
+      <span class="brand-mark" aria-hidden="true">F</span>
+      <span><strong>FunPay Commerce OS</strong><small>автоматизированный магазин</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="status-dot" aria-hidden="true"></span><span id="systemStatus">Проверяем соединение…</span>
+      <button id="openOrders" type="button" aria-controls="orderPanel">Заказы <b id="orderCount">0</b></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="content" aria-labelledby="pageTitle">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">COMMERCE CONTROL CENTER</p>
+          <h1 id="pageTitle">Продавайте цифровые товары<br><em>быстрее и спокойнее</em></h1>
+          <p class="hero-copy">Единый центр каталога, заказов и автоматических действий для магазина FunPay.</p>
+          <button class="primary" id="scrollCatalog" type="button">Открыть каталог <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="hero-card" aria-label="Показатель автоматизации">
+          <span>Автоматизация</span><strong>87%</strong><small>цель: обработка без ручных действий</small>
+          <div class="progress" aria-hidden="true"><i></i></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div><p class="eyebrow">CATALOG</p><h2>Популярные товары</h2></div>
+        <div class="filters" role="group" aria-label="Фильтр каталога">
+          <button class="filter active" type="button" data-filter="all" aria-pressed="true">Все</button>
+          <button class="filter" type="button" data-filter="currency" aria-pressed="false">Валюта</button>
+          <button class="filter" type="button" data-filter="items" aria-pressed="false">Предметы</button>
+          <button class="filter" type="button" data-filter="accounts" aria-pressed="false">Аккаунты</button>
+        </div>
+      </div>
+      <p id="catalogStatus" class="inline-status" role="status" aria-live="polite">Загрузка каталога…</p>
+      <div id="catalog" class="products" role="list" aria-busy="true"></div>
+    </section>
+
+    <aside id="orderPanel" class="sidebar" aria-labelledby="operationsTitle">
+      <div class="side-head"><div><p class="eyebrow">LIVE OPERATIONS</p><h2 id="operationsTitle">Центр управления</h2></div><span class="live">LIVE</span></div>
+      <div class="metric-grid">
+        <div class="metric"><small>Сегодня</small><strong id="todayRevenue">0 ₽</strong><span>заказы в этом браузере</span></div>
+        <div class="metric"><small>Заказы</small><strong id="todayOrders">0</strong><span>последние операции</span></div>
+      </div>
+      <div class="automation">
+        <div class="side-title"><h3>Автоматические действия</h3><span aria-hidden="true">⋯</span></div>
+        <div class="automation-item"><span class="icon green" aria-hidden="true">✓</span><div><strong>Выдача товара</strong><small>После подтверждения API</small></div><button class="toggle on" type="button" aria-label="Переключить выдачу товара" aria-pressed="true"></button></div>
+        <div class="automation-item"><span class="icon blue" aria-hidden="true">↗</span><div><strong>Уведомление клиента</strong><small>После оплаты</small></div><button class="toggle on" type="button" aria-label="Переключить уведомление клиента" aria-pressed="true"></button></div>
+        <div class="automation-item"><span class="icon amber" aria-hidden="true">↻</span><div><strong>Повторная проверка</strong><small>Через 15 минут</small></div><button class="toggle" type="button" aria-label="Переключить повторную проверку" aria-pressed="false"></button></div>
+      </div>
+      <div class="orders">
+        <div class="side-title"><h3>Последние заказы</h3><button id="clearOrders" type="button">Очистить</button></div>
+        <div id="orderList" class="order-list" role="log" aria-live="polite"><p class="empty">Заказы появятся после оформления.</p></div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="checkoutDialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle" hidden>
+    <div class="modal-card">
+      <button id="closeCheckout" class="modal-close" type="button" aria-label="Закрыть окно">×</button>
+      <p class="eyebrow">CHECKOUT</p><h2 id="checkoutTitle">Оформление заказа</h2>
+      <p id="checkoutProduct" class="checkout-product"></p>
+      <form id="checkoutForm" novalidate>
+        <label for="buyerUsername">Логин FunPay</label>
+        <input id="buyerUsername" name="buyer" type="text" autocomplete="username" minlength="2" maxlength="64" required placeholder="например, player_123">
+        <p class="field-hint">Нужен логин, на который магазин отправит товар.</p>
+        <p id="checkoutError" class="form-error" role="alert" hidden></p>
+        <button id="submitCheckout" class="primary wide" type="submit">Отправить заказ</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

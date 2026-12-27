@@ -10,4 +10,7 @@ configs/
 build/
 dist/
 *.zip
-
+*.log
+.pytest_cache/
+.mypy_cache/
+data/.funpay-commerce-os.lock
