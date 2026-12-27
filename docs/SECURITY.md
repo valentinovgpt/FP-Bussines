@@ -6,13 +6,26 @@
 
 ## Runtime controls
 
-- Секреты передаются только через `.env` на сервере или через secret store.
-- `.env` исключён из Git, а релизная проверка ищет типовые токены и ключи.
+- Секреты передаются только через \`.env\` на сервере или через secret store.
+- \`.env\` исключён из Git, а релизная проверка ищет типовые токены и ключи,
+  включая Telegram token-подобные значения.
 - Production-контейнер запускается от непривилегированного пользователя, с
-  `read_only` root filesystem, `no-new-privileges` и без Linux capabilities.
+  \`read_only\` root filesystem, \`no-new-privileges\` и без Linux capabilities.
 - Единственный постоянный каталог контейнера — volume с данными инвентаря.
 - Cookie FunPay и токен Telegram нужно ротировать при любом подозрении на утечку.
 - Перед реальным запуском необходимо проверить выдачу на тестовом лоте и не
   использовать production inventory для отладки.
+- Для одного бота и FunPay аккаунта разрешён только один runtime. Telegram
+  \`409 Conflict\` означает второй poller, а не повод запускать ещё один.
+- Корневой worker использует instance lock; Cardinal deployment использует
+  \`scripts/check_single_runtime.py\` и штатный Cardinal process как единственный
+  poller.
+
+## Logs and backups
+
+- Логи должны идти в stdout/stderr или защищённый каталог, доступный только
+  оператору. Не вставляйте логи со значениями окружения в Issues или чат.
+- Перед обновлением архивируйте Docker volume с inventory и order ledger.
+- Проверьте восстановление архива на временном volume до первой продажи.
 
 Полная процедура запуска находится в [docs/DEPLOYMENT.md](DEPLOYMENT.md).
