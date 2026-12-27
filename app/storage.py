@@ -373,7 +373,7 @@ class SQLiteStore:
             with connection:
                 connection.execute("BEGIN IMMEDIATE")
                 order = connection.execute(
-                    "SELECT status, attempt_count FROM orders WHERE id = ?", (order_id,)
+                    "SELECT status, attempt_count, reservation_token FROM orders WHERE id = ?", (order_id,)
                 ).fetchone()
                 if order is None:
                     raise KeyError(f"Не найден заказ {order_id}")
