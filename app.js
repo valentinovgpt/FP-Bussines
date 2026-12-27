@@ -1,4 +1,4 @@
-const API_BASE = window.FCO_API_BASE || '';
+const API_BASE = String(window.FCO_API_BASE || '').replace(/\/+$/, '');
 const API_PATH = `${API_BASE}/api/v1`;
 const ORDER_STATUSES = new Set(['received', 'reserved', 'delivering', 'delivered', 'out_of_stock', 'failed']);
 const state = {
@@ -100,6 +100,7 @@ function renderCatalog() {
     article.className = 'product';
     const art = document.createElement('div');
     art.className = 'product-art';
+    art.setAttribute('aria-hidden', 'true');
     art.textContent = item.category === 'currency' ? '◈' : item.category === 'items' ? '✦' : '◉';
     const title = document.createElement('h3');
     title.textContent = item.name;
@@ -119,6 +120,7 @@ function renderCatalog() {
     buy.textContent = 'Оформление отключено';
     footer.append(price, buy);
     article.append(art, title, description, footer);
+    article.setAttribute('role', 'listitem');
     catalog.appendChild(article);
   }
 }
@@ -174,7 +176,8 @@ function renderOrders() {
 async function loadCatalog() {
   try {
     const payload = await request('/catalog');
-    state.catalog = Array.isArray(payload.items) ? payload.items.filter(validCatalogItem) : [];
+    if (!payload || !Array.isArray(payload.items)) throw new Error('Некорректный ответ каталога');
+    state.catalog = payload.items.filter(validCatalogItem);
     setBackendState(true, 'Каталог загружен с SQLite через API');
     renderCatalog();
   } catch (error) {
@@ -187,7 +190,8 @@ async function loadCatalog() {
 async function loadOrders() {
   try {
     const payload = await request('/orders');
-    state.orders = Array.isArray(payload.orders) ? payload.orders.filter(validOrder) : [];
+    if (!payload || !Array.isArray(payload.orders)) throw new Error('Некорректный ответ заказов');
+    state.orders = payload.orders.filter(validOrder);
     state.adminAuthorized = true;
   } catch (error) {
     state.orders = [];
@@ -200,8 +204,11 @@ async function loadOrders() {
 
 document.querySelectorAll('.filter').forEach((button) => {
   button.addEventListener('click', () => {
-    document.querySelectorAll('.filter').forEach((item) => item.classList.remove('active'));
-    button.classList.add('active');
+    document.querySelectorAll('.filter').forEach((item) => {
+      const active = item === button;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
     state.activeFilter = button.dataset.filter || 'all';
     renderCatalog();
   });
