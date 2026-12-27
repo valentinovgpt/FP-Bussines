@@ -1,10 +1,7 @@
 # FunPay Commerce OS
 
-Совместный проект двух владельцев.
-
-Код, задачи и история хранятся в этом GitHub-репозитории. Правила совместной работы описаны в `docs/COLLABORATION.md`, а координация агентов — в `docs/AGENT_COORDINATION.md`.
-
-Проект находится на этапе bootstrap. Начните с `docs/PROJECT_CONTEXT.md` и `docs/DEVELOPMENT_ROADMAP.md`.
+Совместный проект двух владельцев. Код, задачи и история хранятся в общем GitHub.
+Начните с [AGENTS.md](AGENTS.md), [контекста](docs/PROJECT_CONTEXT.md), [правил совместной работы](docs/COLLABORATION.md), [координации](docs/AGENT_COORDINATION.md), [активной работы](docs/ACTIVE_WORK.md), [handoff](docs/HANDOFF.md) и [roadmap](docs/DEVELOPMENT_ROADMAP.md).
+Проект на раннем этапе MVP; готовность к эксплуатации не подтверждена.
 ## FunPay Cardinal
-
-Интеграция Cardinal и плагин контроля штатной автовыдачи находятся в `funpay-cardinal/`. Инструкция по установке описана в `funpay-cardinal/INTEGRATION.md`.
+Интеграция Cardinal и плагин контроля штатной автовыдачи находятся в `funpay-cardinal/`. Инструкция: `funpay-cardinal/INTEGRATION.md`.
