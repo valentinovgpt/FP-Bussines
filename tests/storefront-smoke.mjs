@@ -25,6 +25,8 @@ test('storefront never claims a click is paid', () => {
   assert.doesNotMatch(js, /status:\s*['"]Оплачен['"]/);
   assert.match(js, /textContent/);
   assert.match(js, /replaceChildren/);
+  assert.match(js, /checkoutTrigger/);
+  assert.match(js, /isConnected/);
 });
 
 test('storefront has responsive and keyboard-visible styles', () => {
