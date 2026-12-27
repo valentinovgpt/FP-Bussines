@@ -92,7 +92,12 @@ def _write_fallback(payload: dict[str, dict[str, Any]]) -> None:
 
 def initialize_bridge(cardinal: Any) -> None:
     """Initialize only the ledger; never start polling or a second bot."""
-    del cardinal
+    auto_delivery = getattr(cardinal, "autodelivery_enabled", None)
+    if auto_delivery is False:
+        logger.warning(
+            "Commerce OS bridge loaded while Cardinal autoDelivery is disabled; "
+            "no native deliveries will reach this bridge"
+        )
     with _LOCK:
         if _get_store() is not None:
             logger.info("Commerce OS Cardinal bridge enabled; SQLite ledger=%s", _DATA_DB)
