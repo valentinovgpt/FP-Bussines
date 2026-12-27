@@ -147,7 +147,7 @@ function renderOrders() {
   if (!state.adminAuthorized) {
     const empty = document.createElement('p');
     empty.className = 'empty';
-    empty.textContent = 'Статусы заказов доступны владельцу после входа.';
+    empty.textContent = 'Статусы заказов доступны через защищённый API владельца.';
     list.appendChild(empty);
     return;
   }
