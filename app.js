@@ -16,7 +16,7 @@
     orderEndpoint: body.dataset.orderEndpoint || '/api/orders',
     demoOrders: new URLSearchParams(window.location.search).get('demo') === '1',
   };
-  const state = { products: [], filter: 'all', selectedProduct: null, orders: loadOrders(), catalogSource: 'loading' };
+  const state = { products: [], filter: 'all', selectedProduct: null, checkoutTrigger: null, orders: loadOrders(), catalogSource: 'loading' };
   const $ = (selector) => document.querySelector(selector);
   const currency = new Intl.NumberFormat('ru-RU');
 
@@ -141,14 +141,15 @@
     const checkoutEnabled = state.catalogSource === 'api' || config.demoOrders;
     button.textContent = product.stock === 0 ? 'Нет в наличии' : checkoutEnabled ? 'Заказать' : 'Недоступно';
     button.disabled = product.stock === 0 || !checkoutEnabled;
-    button.addEventListener('click', () => openCheckout(product));
+    button.addEventListener('click', () => openCheckout(product, button));
     footer.append(button);
     article.append(footer);
     return article;
   }
 
-  function openCheckout(product) {
+  function openCheckout(product, trigger) {
     state.selectedProduct = product;
+    state.checkoutTrigger = trigger instanceof HTMLButtonElement ? trigger : null;
     $('#checkoutProduct').textContent = `${product.name} · ${currency.format(product.price)} ₽`;
     $('#checkoutError').hidden = true;
     $('#checkoutDialog').hidden = false;
@@ -159,6 +160,9 @@
   function closeCheckout() {
     $('#checkoutDialog').hidden = true;
     state.selectedProduct = null;
+    const trigger = state.checkoutTrigger;
+    state.checkoutTrigger = null;
+    if (trigger && trigger.isConnected && !trigger.disabled) trigger.focus();
   }
 
   async function submitCheckout(event) {
