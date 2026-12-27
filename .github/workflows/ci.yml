@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Prepare Compose environment
@@ -24,6 +27,10 @@ jobs:
         run: python -m compileall -q app scripts
       - name: Release checks
         run: python scripts/release_check.py
+      - name: Python tests
+        run: python -m unittest discover -s tests -v
+      - name: Storefront tests
+        run: node --test tests/storefront-smoke.mjs
       - name: Compose syntax
         run: docker compose -f docker-compose.yml config
       - name: Docker build
