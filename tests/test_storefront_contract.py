@@ -16,6 +16,7 @@ def test_storefront_never_fakes_payment_or_delivery() -> None:
 def test_storefront_points_to_funpay_and_telegram_flow() -> None:
     assert "Заказ оформляется на FunPay" in INDEX
     assert "Telegram-бот" in INDEX
+    assert "https://t.me/FUNPAYstarscard_bot" in INDEX
     assert "не принимает оплату" in INDEX
     assert "Заказ через FunPay" in APP
     assert "Статусы заказов доступны через защищённый API владельца." in APP
