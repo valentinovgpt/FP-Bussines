@@ -380,6 +380,13 @@ class SQLiteStore:
                 if order["status"] == "delivered":
                     connection.commit()
                     return False
+                if order["status"] in {"reserved", "delivering"} or order["reservation_token"]:
+                    # A standalone worker owns the reservation. Cardinal must
+                    # never mark it delivered behind the worker and cause a
+                    # second external send.
+                    raise RuntimeError(
+                        "Заказ уже принадлежит другой delivery попытке"
+                    )
 
                 attempt_no = int(order["attempt_count"]) + 1
                 now = utc_now()
