@@ -42,3 +42,10 @@ body{background:radial-gradient(900px 480px at 10% -10%,rgba(81,230,160,.12),tra
 .toast{box-shadow:0 14px 34px rgba(0,0,0,.3)}
 @media(max-width:980px){.sidebar{position:static}.layout{gap:28px}}
 @media(max-width:600px){.topbar{height:70px;padding:0 4vw}.brand small{display:none}.layout{padding-top:28px}.hero{padding:28px 24px;border-radius:15px}.hero h1{font-size:32px}.hero-copy{font-size:14px}.section-head{display:block;margin-top:34px}.section-head h2{margin-bottom:14px}.filters{width:100%;overflow-x:auto}.products{gap:14px}.sidebar{border-radius:14px}}
+
+.status-chip{display:inline-flex;align-items:center;gap:8px;margin:8px 0 10px;padding:7px 10px;border-radius:999px;background:rgba(81,230,160,.12);color:var(--green);font:600 12px 'DM Sans'}
+.status-chip i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}
+.status-chip.offline{background:rgba(245,192,109,.12);color:var(--amber)}
+.channel-note{display:block;color:var(--muted);font-size:11px;margin-top:8px}
+.product{display:flex;flex-direction:column}
+.product-foot{margin-top:auto}
