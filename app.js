@@ -56,6 +56,7 @@ function setBackendState(available, detail = '') {
   const notice = $('#backendNotice');
   const headline = $('#automationStatus');
   const description = $('#automationDetail');
+  const chip = $('#backendChip');
   if (status) status.textContent = available ? 'Backend онлайн' : 'Backend недоступен';
   if (dot) dot.classList.toggle('offline', !available);
   if (badge) {
@@ -64,6 +65,7 @@ function setBackendState(available, detail = '') {
   }
   if (headline) headline.textContent = available ? 'Онлайн' : 'Офлайн';
   if (description) description.textContent = detail || (available ? 'API отвечает' : 'Ожидается подключение API');
+  if (chip) { chip.classList.toggle('offline', !available); chip.classList.toggle('online', available); }
   if (notice) {
     notice.hidden = available;
     notice.textContent = detail || 'Подключение к backend не установлено. Каталог и статусы заказов не загружены.';
@@ -112,8 +114,9 @@ function renderCatalog() {
     buy.className = 'buy';
     buy.type = 'button';
     buy.disabled = true;
-    buy.title = 'Оформление станет доступно после подключения подтверждённой оплаты';
-    buy.textContent = 'Скоро';
+    buy.title = 'Оформление отключено: подключение оплаты ещё не настроено';
+    buy.setAttribute('aria-disabled', 'true');
+    buy.textContent = 'Оформление отключено';
     footer.append(price, buy);
     article.append(art, title, description, footer);
     catalog.appendChild(article);
