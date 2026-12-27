@@ -1,15 +1,23 @@
 # Project Context
 
-FunPay Commerce OS — совместный коммерческий и технический проект двух равноправных владельцев.
+FunPay Commerce OS is a shared commercial and technical project for two equal owners.
 
-## Состояние bootstrap
+## Current state
 
-Репозиторий подключён к Codex, публичен и доступен текущему подключению с правами администратора. На момент аудита он был пустым. Технологический стек, API и схема данных ещё не определены.
+The repository is connected to Codex and contains a browser-based storefront MVP. The current implementation is a static frontend with catalog filters, demo order creation, operational metrics, and local browser persistence. It has no production backend, marketplace integrations, authentication, or persistent database yet.
 
-## Принципы
+## Repository
 
-- Один общий GitHub-репозиторий и единая история.
-- `main` хранит стабильное состояние.
-- Изменения проходят через ветки и Pull Requests.
-- Документация сохраняет контекст, необходимый обоим владельцам и агентам.
-- Секреты не хранятся в репозитории.
+- Canonical repository: `valentinovgpt/FP-Bussines`
+- Default branch: `main`
+- Development flow: task branch, Pull Request, review, merge
+- Secrets: never stored in Git
+
+## Next milestones
+
+1. Complete bootstrap documentation and collaboration setup.
+2. Agree on the backend stack and CI commands.
+3. Design the multi-store and marketplace adapter boundaries.
+4. Implement backend foundations before production automation.
+
+The full product scope is defined in `docs/TECHNICAL_SPECIFICATION.md`. Shared coordination rules are in `docs/COLLABORATION.md` and `docs/AGENT_COORDINATION.md`.
