@@ -26,3 +26,12 @@ jobs:
         run: python scripts/release_check.py
       - name: Compose syntax
         run: docker compose -f docker-compose.yml config
+      - name: Docker build
+        run: docker build --tag funpay-commerce-os:ci .
+      - name: Container healthcheck
+        run: >-
+          docker run --rm --entrypoint python
+          -e TELEGRAM_BOT_TOKEN=ci-placeholder
+          -e FUNPAY_GOLDEN_KEY=ci-placeholder
+          -e TELEGRAM_ADMIN_IDS=1
+          funpay-commerce-os:ci scripts/healthcheck.py
