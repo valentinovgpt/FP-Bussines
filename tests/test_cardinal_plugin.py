@@ -64,7 +64,8 @@ class CardinalBridgeTests(unittest.TestCase):
             ["found 2 Cardinal processes; keep exactly one"],
         )
         self.assertEqual(
-            module.find_conflicts(["python /srv/FunPayCardinal-main/main.py", "python -m app"]),
+            module.find_conflicts(["python /srv/FunPayCardinal-main/main.py", "python -m app"],
+            ),
             ["Cardinal and Commerce OS worker are both running; choose one runtime"],
         )
         self.assertEqual(module.find_conflicts(["python main.py", "python worker.py"]), [])
