@@ -1,7 +1,7 @@
 # Exact versions keep CI reproducible while requirements.txt remains the
 # runtime compatibility contract.
 aiogram==3.13.1
-FunPayAPI==0.1.5
+FunPayAPI==1.1.0
 python-dotenv==1.0.1
 pytest==8.3.5
 ruff==0.11.2
