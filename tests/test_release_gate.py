@@ -6,17 +6,32 @@ from scripts.release_check import find_secret_failures
 
 
 class ReleaseGateTests(unittest.TestCase):
-    def test_secret_scanner_accepts_templates_and_rejects_token_shapes(self) -> None:
+    def test_templates_locales_and_runtime_env_are_not_false_positives(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / ".env.example").write_text(
-                "TELEGRAM_BOT_TOKEN=\nFUNPAY_GOLDEN_KEY=\n", encoding="utf-8"
+                "TELEGRAM_BOT_TOKEN=\nFUNPAY_GOLDEN_KEY=your-token-here\n",
+                encoding="utf-8",
             )
-            self.assertEqual(find_secret_failures(root), [])
-
-            (root / "leaked.txt").write_text(
+            (root / ".env").write_text(
                 "TELEGRAM_BOT_TOKEN=123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ\n",
                 encoding="utf-8",
+            )
+            (root / "locale.py").write_text(
+                'MESSAGES = {"password": "Введите пароль и token для входа"}\n',
+                encoding="utf-8",
+            )
+            # A local .env is runtime state, not a tracked release artifact.
+            self.assertEqual(find_secret_failures(root), [])
+
+    def test_real_token_shapes_are_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # Build the fixture at runtime so this test source never contains a
+            # credential-shaped literal that the scanner should flag.
+            telegram_token = "123456789" + ":ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            (root / "leaked.txt").write_text(
+                f"TELEGRAM_BOT_TOKEN={telegram_token}\n", encoding="utf-8"
             )
             self.assertEqual(find_secret_failures(root), ["leaked.txt"])
 

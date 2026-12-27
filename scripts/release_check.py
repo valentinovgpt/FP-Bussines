@@ -1,10 +1,16 @@
-"""Fast, network-free checks for a release candidate."""
+"""Fast, network-free checks for a release candidate.
+
+Secret scanning is intentionally limited to tracked files when Git is
+available. This avoids treating a CI-generated .env or local runtime state as
+part of the release while still rejecting credentials committed to the tree.
+"""
 
 from __future__ import annotations
 
 import compileall
 from pathlib import Path
 import re
+import subprocess
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,39 +28,90 @@ REQUIRED = (
     "app.js",
     "styles.css",
 )
-SECRET_PATTERNS = (
-    re.compile(
-        r"(?i)(?:golden[_-]?key|bot[_-]?token|password|secret)"
-        r"\s*[:=]\s*['\"][^'\"]{12,}['\"]"
-    ),
-    re.compile(
-        r"(?im)^\s*(?:TELEGRAM_BOT_TOKEN|FUNPAY_GOLDEN_KEY)"
-        r"\s*=\s*(?!\s*$)(?!\s*(?:#|your_|replace|changeme|ci-placeholder))"
-        r"[^\s#]{12,}\s*$"
-    ),
+TOKEN_PATTERNS = (
     re.compile(r"(?i)\b\d{8,12}:[A-Za-z0-9_-]{20,}\b"),
-    re.compile(r"(?i)gh[pousr]_[A-Za-z0-9_]{20,}"),
+    re.compile(r"(?i)\bgh[pousr]_[A-Za-z0-9_]{20,}\b"),
 )
+KNOWN_SECRET_ASSIGNMENT = re.compile(
+    r"""(?im)^[ \t]*(?:TELEGRAM_BOT_TOKEN|FUNPAY_GOLDEN_KEY)[ \t]*[:=][ \t]*(?:"([^"]+)"|'([^']+)'|([^\s#]+))"""
+)
+PLACEHOLDER_VALUES = {
+    "ci-placeholder",
+    "changeme",
+    "replace-me",
+    "your-token-here",
+    "your_golden_key_here",
+    "your-token",
+}
+
+
+def _tracked_paths(root: Path) -> list[Path] | None:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z"],
+            capture_output=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    if result.returncode:
+        return None
+    names = result.stdout.decode("utf-8", errors="replace").split("\0")
+    return [root / name for name in names if name]
+
+
+def _candidate_paths(root: Path) -> list[Path]:
+    tracked = _tracked_paths(root)
+    if tracked is not None:
+        return tracked
+    # Unit tests and source archives may not have a .git directory. In that
+    # fallback, ignore local environment files but scan all source artifacts.
+    return [
+        path
+        for path in root.rglob("*")
+        if path.is_file()
+        and path.name not in {".env", ".env.local", ".env.production"}
+    ]
+
+
+def _is_placeholder(value: str) -> bool:
+    normalized = value.strip().strip("\"'").lower()
+    return (
+        not normalized
+        or normalized in PLACEHOLDER_VALUES
+        or normalized.startswith("your_")
+        or normalized.startswith("replace_")
+        or normalized.startswith("<")
+    )
+
+
+def _contains_secret(text: str) -> bool:
+    if any(pattern.search(text) for pattern in TOKEN_PATTERNS):
+        return True
+    for match in KNOWN_SECRET_ASSIGNMENT.finditer(text):
+        value = next((part for part in match.groups() if part is not None), "")
+        if len(value.strip()) >= 12 and not _is_placeholder(value):
+            return True
+    return False
 
 
 def find_secret_failures(root: Path = ROOT) -> list[str]:
-    """Return repository-relative files that appear to contain credentials."""
+    """Return repository-relative tracked files that appear to contain secrets."""
     failures: list[str] = []
-    for path in root.rglob("*"):
+    for path in _candidate_paths(root):
         if (
             not path.is_file()
             or ".git" in path.parts
             or path.suffix in {".pyc", ".zip"}
+            or path.name == "release_check.py"
         ):
             continue
         try:
             text = path.read_text(encoding="utf-8")
         except (UnicodeDecodeError, OSError):
             continue
-        for pattern in SECRET_PATTERNS:
-            if pattern.search(text) and path.name not in {"release_check.py"}:
-                failures.append(str(path.relative_to(root)))
-                break
+        if _contains_secret(text):
+            failures.append(str(path.relative_to(root)))
     return sorted(set(failures))
 
 
