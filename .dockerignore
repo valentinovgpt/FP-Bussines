@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+__pycache__
+*.py[cod]
+.env
+.env.*
+!.env.example
+logs
+storage
+configs
+build
+dist
+*.zip
+funpay-cardinal
+docs
+tests
