@@ -8,6 +8,7 @@ from aiogram import Bot
 from .config import Settings
 from .funpay_service import FunPayService
 from .http_api import CommerceAPI
+from .instance_lock import InstanceAlreadyRunning, InstanceLock
 from .inventory import Inventory
 from .order_ledger import OrderLedger
 from .telegram_bot import build_dispatcher, run_bot
@@ -113,36 +114,44 @@ async def main() -> None:
     settings.validate_for_run()
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(message)s")
-
-    inventory = Inventory(settings.data_dir / "inventory.json")
-    ledger = OrderLedger(
-        settings.data_dir / "orders.json",
-        processing_lease_seconds=settings.order_processing_lease_seconds,
-    )
-    funpay = FunPayService(
-        settings.funpay_golden_key,
-        settings.funpay_user_agent,
-        settings.funpay_poll_seconds,
-    )
-    bot = Bot(settings.telegram_bot_token)
-    dispatcher = build_dispatcher(inventory, settings.telegram_admin_ids)
-    api = CommerceAPI(settings.web_host, settings.web_port)
-    api.start()
-
-    async def handle_order(order) -> None:
-        await process_order(
-            order, funpay, inventory, bot, settings.telegram_admin_ids, ledger
-        )
+    lock = InstanceLock(settings.data_dir / ".funpay-commerce-os.lock")
+    try:
+        lock.acquire()
+    except InstanceAlreadyRunning as error:
+        logger.error("%s", error)
+        return
 
     try:
-        await asyncio.gather(
-            funpay.listen(handle_order),
-            run_bot(bot, dispatcher),
+        inventory = Inventory(settings.data_dir / "inventory.json")
+        ledger = OrderLedger(
+            settings.data_dir / "orders.json",
+            processing_lease_seconds=settings.order_processing_lease_seconds,
         )
+        funpay = FunPayService(
+            settings.funpay_golden_key,
+            settings.funpay_user_agent,
+            settings.funpay_poll_seconds,
+        )
+        bot = Bot(settings.telegram_bot_token)
+        dispatcher = build_dispatcher(inventory, settings.telegram_admin_ids)
+        api = CommerceAPI(settings.web_host, settings.web_port)
+        api.start()
+
+        async def handle_order(order) -> None:
+            await process_order(
+                order, funpay, inventory, bot, settings.telegram_admin_ids, ledger
+            )
+
+        try:
+            await asyncio.gather(
+                funpay.listen(handle_order),
+                run_bot(bot, dispatcher),
+            )
+        finally:
+            api.close()
     finally:
-        api.close()
+        lock.release()
 
 
 if __name__ == "__main__":
     asyncio.run(main())
-
