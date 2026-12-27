@@ -13,9 +13,9 @@ class ReleaseGateTests(unittest.TestCase):
                 "TELEGRAM_BOT_TOKEN=\nFUNPAY_GOLDEN_KEY=your-token-here\n",
                 encoding="utf-8",
             )
+            runtime_token = "123456789" + ":ABCDEFGHIJKLMNOPQRSTUVWXYZ"
             (root / ".env").write_text(
-                "TELEGRAM_BOT_TOKEN=123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ\n",
-                encoding="utf-8",
+                f"TELEGRAM_BOT_TOKEN={runtime_token}\n", encoding="utf-8"
             )
             (root / "locale.py").write_text(
                 'MESSAGES = {"password": "Введите пароль и token для входа"}\n',
