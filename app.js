@@ -56,16 +56,36 @@
       const payload = await response.json();
       const rawProducts = Array.isArray(payload) ? payload : payload.products;
       const products = Array.isArray(rawProducts) ? rawProducts.map(normalizeProduct).filter(Boolean) : [];
-      if (!products.length) throw new Error('catalog_empty');
-      state.products = products;
-      state.catalogSource = 'api';
-      $('#systemStatus').textContent = 'Система онлайн';
-      setCatalogStatus('Каталог обновлён из магазина.');
+      if (!products.length) {
+        if (config.demoOrders) {
+          state.products = DEMO_PRODUCTS;
+          state.catalogSource = 'demo';
+          $('#systemStatus').textContent = 'Демо-каталог';
+          setCatalogStatus('Демо-режим включён. Заказы не попадут в FunPay.', true);
+        } else {
+          state.products = [];
+          state.catalogSource = 'empty';
+          $('#systemStatus').textContent = 'Каталог не настроен';
+          setCatalogStatus('Каталог пуст. Настройте PRODUCT_CATALOG_JSON на сервере.', true);
+        }
+      } else {
+        state.products = products;
+        state.catalogSource = 'api';
+        $('#systemStatus').textContent = 'Система онлайн';
+        setCatalogStatus('Каталог обновлён из магазина.');
+      }
     } catch (error) {
-      state.products = DEMO_PRODUCTS;
-      state.catalogSource = 'demo';
-      $('#systemStatus').textContent = 'Демо-каталог';
-      setCatalogStatus(config.demoOrders ? 'Демо-режим включён. Заказы не попадут в FunPay.' : 'API каталога недоступен. Показан демо-каталог; оформление отключено.', true);
+      if (config.demoOrders) {
+        state.products = DEMO_PRODUCTS;
+        state.catalogSource = 'demo';
+        $('#systemStatus').textContent = 'Демо-каталог';
+        setCatalogStatus('Демо-режим включён. Заказы не попадут в FunPay.', true);
+      } else {
+        state.products = [];
+        state.catalogSource = 'unavailable';
+        $('#systemStatus').textContent = 'API недоступен';
+        setCatalogStatus('API каталога недоступен. Оформление отключено.', true);
+      }
     }
     renderCatalog();
   }
@@ -118,8 +138,9 @@
     const button = document.createElement('button');
     button.className = 'buy';
     button.type = 'button';
-    button.textContent = product.stock === 0 ? 'Нет в наличии' : 'Заказать';
-    button.disabled = product.stock === 0;
+    const checkoutEnabled = state.catalogSource === 'api' || config.demoOrders;
+    button.textContent = product.stock === 0 ? 'Нет в наличии' : checkoutEnabled ? 'Заказать' : 'Недоступно';
+    button.disabled = product.stock === 0 || !checkoutEnabled;
     button.addEventListener('click', () => openCheckout(product));
     footer.append(button);
     article.append(footer);
@@ -144,7 +165,11 @@
     event.preventDefault();
     const input = $('#buyerUsername');
     const buyer = input.value.trim();
-    if (!state.selectedProduct || buyer.length < 2 || buyer.length > 64 || /\s/.test(buyer)) {
+    if (!state.selectedProduct || (state.catalogSource !== 'api' && !config.demoOrders)) {
+      showCheckoutError('Оформление доступно только после подключения каталога магазина.');
+      return;
+    }
+    if (buyer.length < 2 || buyer.length > 64 || /\s/.test(buyer)) {
       showCheckoutError('Укажите корректный логин FunPay без пробелов.');
       input.focus();
       return;
