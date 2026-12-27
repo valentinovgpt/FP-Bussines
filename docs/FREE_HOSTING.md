@@ -40,7 +40,7 @@
 6. Проверяйте состояние:
 
    ```bash
-   docker inspect --format '{{.State.Health.Status}}' funpay-commerce-os-shop-1
+   docker inspect --format '{{.State.Health.Status}}' "$(docker compose ps -q shop)"
    curl -fsS http://127.0.0.1:8080/health
    ```
 
@@ -51,7 +51,7 @@
 Перед обновлением остановите только текущий Compose-проект, затем сохраните volume:
 
 ```bash
-docker compose pull
+git pull --ff-only
 docker compose up -d --build
 docker run --rm -v funpay-commerce-os_shop-data:/data -v "$PWD:/backup" alpine \
   tar czf /backup/shop-data-$(date +%F).tgz -C /data .
