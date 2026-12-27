@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import secrets
+import socket
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -34,6 +35,18 @@ def _json_bytes(payload: dict[str, Any]) -> bytes:
     return (json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n").encode(
         "utf-8"
     )
+
+
+class BoundedThreadingHTTPServer(ThreadingHTTPServer):
+    """Threaded server with bounded request lifetime and graceful worker threads."""
+
+    daemon_threads = True
+    request_queue_size = 32
+
+    def get_request(self):
+        request, client_address = super().get_request()
+        request.settimeout(10)
+        return request, client_address
 
 
 class StorefrontRequestHandler(BaseHTTPRequestHandler):
@@ -196,7 +209,7 @@ def make_server(
     admin_api_token: str,
     static_root: Path | None = None,
     health_state: dict[str, Any] | None = None,
-) -> ThreadingHTTPServer:
+) -> BoundedThreadingHTTPServer:
     """Create a testable API server without starting its blocking loop."""
 
     class Handler(StorefrontRequestHandler):
@@ -206,7 +219,7 @@ def make_server(
     Handler.admin_api_token = admin_api_token
     Handler.static_root = Path(static_root) if static_root is not None else PROJECT_ROOT
     Handler.health_state = health_state if health_state is not None else {}
-    return ThreadingHTTPServer((host, port), Handler)
+    return BoundedThreadingHTTPServer((host, port), Handler)
 
 
 def run_api_server(
