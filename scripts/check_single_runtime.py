@@ -17,6 +17,9 @@ def _label(command: str) -> str | None:
     normalized = command.lower().replace("\\", "/")
     if "funpaycardinal" in normalized or "funpay-cardinal" in normalized:
         return "cardinal"
+    # Cardinal's documented Windows/Linux launcher is usually simply main.py.
+    if normalized.endswith(" main.py") or normalized == "main.py":
+        return "cardinal"
     if " -m app" in normalized or "/app/__main__.py" in normalized:
         return "commerce"
     return None
