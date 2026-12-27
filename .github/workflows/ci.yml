@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Python and storefront
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile Python sources
+        run: python -m compileall -q app funpay-cardinal
+      - name: Check storefront files
+        run: |
+          test -s index.html
+          test -s styles.css
+          test -s app.js
+      - name: Validate JavaScript syntax
+        run: node --check app.js
+      - name: Validate HTML asset references
+        run: |
+          grep -q 'styles.css' index.html
+          grep -q 'app.js' index.html

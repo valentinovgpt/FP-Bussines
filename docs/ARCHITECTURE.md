@@ -20,3 +20,7 @@ FunPay Commerce OS сейчас содержит клиентский MVP без
 ## Change rule
 
 Изменение архитектуры требует обновления этого документа, `docs/DECISIONS.md`, `docs/CHANGELOG.md` и связанной задачи.
+
+## Target backend architecture
+
+The production backend is a modular monolith on Python 3.12 and FastAPI. PostgreSQL is the source of persistent business data. SQLAlchemy 2.x and Alembic provide models and migrations. Redis provides cache, locks, queues, and retry coordination. External marketplaces use independent adapters so domain code does not depend on a specific marketplace API. FunPay Cardinal is integrated through the marketplace boundary.

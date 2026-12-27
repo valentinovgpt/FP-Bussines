@@ -34,7 +34,7 @@ async def process_order(
         return
     lot_key, gift = reserved
     funpay.send_to_buyer(buyer, f"Спасибо за заказ!\n\nТвой товар:\n{gift}")
-    for admin_id in bot._admin_ids:
+    for admin_id in admin_ids:
         await bot.send_message(
             chat_id=admin_id,
             text=f"Заказ {order_id} выдан покупателю {buyer}. Лот: {lot_key}",

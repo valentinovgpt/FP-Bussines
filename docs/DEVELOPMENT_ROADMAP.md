@@ -19,3 +19,7 @@
 ## Phase 4 — CI and operations
 
 Добавить lint, tests, build, deployment, monitoring, branch protection и release process.
+
+## Phase 2 — Backend foundation
+
+Стек согласован: Python 3.12, FastAPI, Pydantic v2, PostgreSQL 16, SQLAlchemy 2.x, Alembic и Redis 7. Следующий шаг — backend scaffold, health endpoint, конфигурация окружения и первая миграция.
