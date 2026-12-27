@@ -127,7 +127,7 @@ class RateBook:
         markup: Decimal | int | str | None = None,
     ) -> RateRange:
         if key not in self.ranges:
-            raise KeyError(f"��������� ��������: {key}")
+            raise ValueError(f"��������� ��������: {key}")
         current = self.ranges[key]
         updated = RateRange(
             key=current.key,
@@ -211,4 +211,5 @@ class RateBook:
                 markup=_decimal(raw.get("markup", default.markup), "markup"),
             )
         self.ranges.update(loaded)
+
 
