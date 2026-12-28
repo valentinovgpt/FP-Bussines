@@ -61,7 +61,7 @@ def main() -> int:
     joined = "\n".join(docs)
     if "cardinal" not in joined:
         failures.append("release docs do not describe Cardinal runtime")
-    if "one runtime" not in joined and "only one" not in joined:
+    if not any(phrase in joined for phrase in ("one runtime", "only one", "один runtime", "один экземпляр", "единственный runtime")):
         failures.append("release docs do not describe the one-runtime rule")
 
     if failures:
