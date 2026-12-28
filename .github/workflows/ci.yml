@@ -12,7 +12,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -23,17 +23,57 @@ jobs:
           python-version: '3.12'
           cache: pip
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Install pinned development dependencies
         run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
 
       - name: Compile Python sources
-        run: python -m compileall -q app ops tests funpay-cardinal
+        run: python -m compileall -q app ops tests funpay-cardinal scripts
 
       - name: Lint release-ops and tests
-        run: python -m ruff check ops tests
+        run: python -m ruff check app ops tests scripts
 
-      - name: Run tests
+      - name: Run Python tests
         run: python -m pytest -q
 
-      - name: Validate the Dockerfile contract
+      - name: Release checks
+        run: python scripts/release_check.py
+
+      - name: Runtime conflict check
+        run: python scripts/check_single_runtime.py
+
+      - name: Check storefront JavaScript
+        run: node --check app.js
+
+      - name: Storefront smoke tests
+        run: node --test tests/storefront-smoke.mjs
+
+      - name: Validate Dockerfile contract
         run: test -f Dockerfile && test -f ops/readiness.py && grep -q 'ENTRYPOINT' Dockerfile
+
+      - name: Build Docker image
+        run: docker build --tag fco-ci .
+
+      - name: Run container smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --detach --name fco-ci -p 18080:8080 \
+            -e DATA_DIR=/app/data \
+            -e API_HOST=0.0.0.0 \
+            -e API_PORT=8080 \
+            fco-ci
+          trap 'docker logs fco-ci || true; docker rm -f fco-ci || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:18080/health > /tmp/fco-health.json; then
+              grep -q '"status":"ok"' /tmp/fco-health.json
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs fco-ci
+          exit 1
