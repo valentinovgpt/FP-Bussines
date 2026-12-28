@@ -1,1 +1,55 @@
-# FunPay Commerce OS\n\nСовместный проект двух владельцев для управления цифровыми товарами, заказами и FunPay-интеграциями.\n\n## Текущее состояние\n\nRelease candidate предоставляет server-owned HTTP API, SQLite ledger, статическую storefront и degraded startup без внешних секретов. Браузер не подтверждает оплату самостоятельно. `POST /api/v1/orders` остаётся отключённым до подключения проверенного payment/FunPay event provider.\n\nДля production-аккаунта Cardinal является единственным FunPay/Telegram runtime:\n`funpay-cardinal/plugins/funpay_commerce_os.py` подключается к штатной\nавтовыдаче Cardinal и записывает результат в SQLite ledger, если `app.storage`\nдоступен. Корневой worker нельзя запускать одновременно с Cardinal для того же\nаккаунта. Подробные шаги и fallback-режим описаны в\n`funpay-cardinal/INTEGRATION.md`.\n\n## Быстрый запуск API/storefront\n\nТребуется Python 3.12.\n\n```bash\npython -m app\n```\n\nОткройте [http://127.0.0.1:8080](http://127.0.0.1:8080). Проверка состояния доступна по [http://127.0.0.1:8080/health](http://127.0.0.1:8080/health). Этот standalone worker не запускается вместе с Cardinal.\n\nДля контейнера:\n\n```bash\ndocker build -t funpay-commerce-os .\ndocker run --rm -p 8080:8080 -v fco-data:/app/data funpay-commerce-os\n```\n\n## Проверки\n\n```bash\npython -m pip install -r requirements-dev.txt\npython -m unittest discover -s tests -v\npython -m unittest tests.test_cardinal_plugin -v\npython scripts/check_single_runtime.py\nnode --check app.js\npython -m compileall -q app ops tests funpay-cardinal\n```\n\n## Структура\n\n- `app/` содержит worker, HTTP API, SQLite storage и FunPay service.\n- `funpay-cardinal/` содержит исходники/инструкции интеграционного adapter.\n- `funpay-cardinal/plugins/funpay_commerce_os.py` — Cardinal bridge без второго polling worker.\n- `ops/` содержит readiness checks.\n- `tests/` содержит regression tests.\n- `docs/` содержит общий контекст, решения, задачи и roadmap.\n\nСекреты хранятся в окружении и не добавляются в GitHub.\n
+# FunPay Commerce OS
+
+Совместный проект двух владельцев для управления цифровыми товарами, заказами и FunPay-интеграциями.
+
+## Текущее состояние
+
+Release candidate предоставляет server-owned HTTP API, SQLite ledger, статическую storefront и degraded startup без внешних секретов. Браузер не подтверждает оплату самостоятельно. `POST /api/v1/orders` остаётся отключённым до подключения проверенного payment/FunPay event provider.
+
+Для production-аккаунта Cardinal является единственным FunPay/Telegram runtime:
+`funpay-cardinal/plugins/funpay_commerce_os.py` подключается к штатной
+автовыдаче Cardinal и записывает результат в SQLite ledger, если `app.storage`
+доступен. Корневой worker нельзя запускать одновременно с Cardinal для того же
+аккаунта. Подробные шаги и fallback-режим описаны в
+`funpay-cardinal/INTEGRATION.md`.
+
+**One runtime rule:** run exactly one FunPay runtime for an account: Cardinal or the root worker, never both.
+
+## Быстрый запуск API/storefront
+
+Требуется Python 3.12.
+
+```bash
+python -m app
+```
+
+Откройте [http://127.0.0.1:8080](http://127.0.0.1:8080). Проверка состояния доступна по [http://127.0.0.1:8080/health](http://127.0.0.1:8080/health). Этот standalone worker не запускается вместе с Cardinal.
+
+Для контейнера:
+
+```bash
+docker build -t funpay-commerce-os .
+docker run --rm -p 8080:8080 -v fco-data:/app/data funpay-commerce-os
+```
+
+## Проверки
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+python -m unittest tests.test_cardinal_plugin -v
+python scripts/check_single_runtime.py
+node --check app.js
+python -m compileall -q app ops tests funpay-cardinal
+```
+
+## Структура
+
+- `app/` содержит worker, HTTP API, SQLite storage и FunPay service.
+- `funpay-cardinal/` содержит исходники/инструкции интеграционного adapter.
+- `funpay-cardinal/plugins/funpay_commerce_os.py` — Cardinal bridge без второго polling worker.
+- `ops/` содержит readiness checks.
+- `tests/` содержит regression tests.
+- `docs/` содержит общий контекст, решения, задачи и roadmap.
+
+Секреты хранятся в окружении и не добавляются в GitHub.
