@@ -70,7 +70,8 @@ jobs:
           trap 'docker logs fco-ci || true; docker rm -f fco-ci || true' EXIT
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:18080/health > /tmp/fco-health.json; then
-              grep -q '"status":"ok"' /tmp/fco-health.json
+              # Degraded startup is the expected no-secret CI mode; HTTP 200 is the readiness signal.
+              grep -Eq '"status"[[:space:]]*:[[:space:]]*"(ok|degraded)"' /tmp/fco-health.json
               exit 0
             fi
             sleep 1
