@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+__pycache__
+*.py[cod]
+agent_reports
+logs
+storage
+configs
+build
+dist
+*.zip
+.env
