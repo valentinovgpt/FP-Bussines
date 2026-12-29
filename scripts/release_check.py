@@ -20,7 +20,9 @@ REQUIRED = (
     "app/cardinal_adapter.py",
     "funpay-cardinal/plugins/funpay_commerce_os.py",
     "scripts/check_single_runtime.py",
+    "scripts/backup_restore.py",
     "tests/test_cardinal_plugin.py",
+    "tests/test_backup_restore.py",
 )
 
 
@@ -63,6 +65,8 @@ def main() -> int:
         failures.append("release docs do not describe Cardinal runtime")
     if not any(phrase in joined for phrase in ("one runtime", "only one", "один runtime", "один экземпляр", "единственный runtime")):
         failures.append("release docs do not describe the one-runtime rule")
+    if "backup" not in joined or "restore" not in joined:
+        failures.append("release docs do not describe backup and restore")
 
     if failures:
         print("Release checks failed:")
